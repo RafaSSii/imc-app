@@ -7,22 +7,37 @@ export default function App() {
     const [altura, setAltura] = useState<string>("");
     const [imc, setIMC] = useState<number | null>(null);
     const [classicacao, setClassicacao] = useState<string | null>(null);
+    const [mostrarAlerta, setMostrarAlerta] = useState<boolean>(false);
 
-    function validarCampos(){
-        
+    function validarCampos() {
+        if (
+            peso.trim() === "" ||
+            altura.trim() === "" ||
+            isNaN(parseFloat(peso)) ||
+            isNaN(parseFloat(altura)) ||
+            parseFloat(altura) <= 0
+        ) {
+            setMostrarAlerta(true);
+            setIMC(null);
+            return;
+        }
+
+        setMostrarAlerta(false);
+        calculoIMC();
     }
 
     function calculoIMC() {
         let imcCalculado = parseFloat(peso) / (parseFloat(altura) * parseFloat(altura));
         setIMC(imcCalculado);
-        if(imcCalculado < 18.5){
+
+        if (imcCalculado < 18.5) {
             setClassicacao("Abaixo do peso");
-        }else if(imcCalculado < 25){
+        } else if (imcCalculado < 25) {
             setClassicacao("Peso Normal");
-        }else if(imcCalculado < 30){
+        } else if (imcCalculado < 30) {
             setClassicacao("Sobrepeso");
-        }else{
-            setClassicacao("Obeso");
+        } else {
+            setClassicacao("Obesidade");
         }
     }
 
@@ -33,28 +48,41 @@ export default function App() {
             </View>
 
             <View style={styles.form}>
-                <Text style={styles.alerta}>Preencha o peso e a altura</Text>
 
-                <Text style={styles.label}>Altura</Text>
-                <TextInput style={styles.campo} onChangeText={setAltura}></TextInput>
+                {mostrarAlerta && (
+                    <Text style={styles.alerta}>Preencha o peso e a altura</Text>
+                )}
 
-                <Text style={styles.label}>Peso</Text>
-                <TextInput style={styles.campo} onChangeText={setPeso}></TextInput>
+                <Text style={styles.label}>Altura (ex: 1.75)</Text>
+                <TextInput
+                    style={styles.campo}
+                    keyboardType="numeric"
+                    value={altura}
+                    onChangeText={setAltura}
+                />
 
-                <TouchableOpacity 
+                <Text style={styles.label}>Peso (ex: 70)</Text>
+                <TextInput
+                    style={styles.campo}
+                    keyboardType="numeric"
+                    value={peso}
+                    onChangeText={setPeso}
+                />
+
+                <TouchableOpacity
                     style={styles.btn}
-                    onPress={calculoIMC}
+                    onPress={validarCampos}
                 >
                     <Text style={styles.btntext}>Calcular</Text>
                 </TouchableOpacity>
 
-                {imc != null && (
-                <View style={styles.resultado}>
-                    <Text style={styles.labelResultado}>Seu IMC é:</Text>
-                    <Text style={styles.resultadoIMC}>{imc?.toFixed(1)}</Text>
-                    <Text style={styles.labelResultado}>Classicação:</Text>
-                    <Text style={styles.classificacaoIMC}>{classicacao}</Text>
-                </View>
+                {imc !== null && (
+                    <View style={styles.resultado}>
+                        <Text style={styles.labelResultado}>Seu IMC é:</Text>
+                        <Text style={styles.resultadoIMC}>{imc.toFixed(1)}</Text>
+                        <Text style={styles.labelResultado}>Classificação:</Text>
+                        <Text style={styles.classificacaoIMC}>{classicacao}</Text>
+                    </View>
                 )}
             </View>
 
@@ -119,7 +147,7 @@ const styles = StyleSheet.create({
     labelResultado: {
         textAlign: 'center',
         fontSize: 18,
-        fontWeight: 800,
+        fontWeight: '800',
         marginBottom: 10
     },
     resultadoIMC: {
